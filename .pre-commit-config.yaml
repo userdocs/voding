@@ -1,0 +1,36 @@
+repos:
+  - repo: local
+    hooks:
+      - id: pre-commit-autoupdate
+        name: Update pre-commit hooks
+        entry: pwsh -c "pre-commit autoupdate; git add .pre-commit-config.yaml"
+        language: system
+        pass_filenames: false
+
+  - repo: local
+    hooks:
+      - id: make-scripts-executable
+        name: Make script files executable
+        entry: git add --chmod=+x
+        language: system
+        files: '^(musl-cross-make/(patch_verify|simple_source)|.*\.(bash|sh))$'
+        require_serial: true
+
+  - repo: https://github.com/woodruffw/zizmor-pre-commit
+    rev: v1.33.1
+    hooks:
+      - id: zizmor
+
+  - repo: https://github.com/koalaman/shellcheck-precommit
+    rev: v0.12.0
+    hooks:
+      - id: shellcheck
+        args: ["--severity=warning", "-e", "SC2034,SC1091"] # Match verify.conf.bash SHELLCHECK_OPTS
+        files: '^(musl-cross-make/(patch_verify|simple_source)|.*\.(bash|sh))$'
+
+  - repo: https://github.com/pecigonzalo/pre-commit-shfmt
+    rev: v2.2.0
+    hooks:
+      - id: shell-fmt
+        args: ["-bn", "-ci", "-sr", "-i", "0"]
+        files: '^(musl-cross-make/(patch_verify|simple_source)|docker/docker_here\.sh|.*\.bash)$'

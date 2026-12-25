@@ -153,12 +153,13 @@ _dh() {
 				docker_platform="$OPTARG"
 				;;
 			i)
-				if [[ $OPTARG =~ ^(alpine|ubuntu|debian):([a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127})$ ]]; then
-					image_type="${BASH_REMATCH[1]}"
-					image_version="${BASH_REMATCH[2]}"
+				# Accept supported distro short names or namespaced registry images (e.g. ghcr.io/user/image:tag)
+				if [[ $OPTARG =~ ^(alpine|ubuntu|debian|[a-z0-9]+([._-][a-z0-9]+)*(/[a-z0-9]+([._-][a-z0-9]+)*)+):[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}$ ]]; then
+					image_type="${OPTARG%%:*}"
+					image_version="${OPTARG#*:}"
 				else
-					printf '\n%b %s\n' "$unicode_red_circle" "Error: Invalid image format '$OPTARG'. Use format: distro:version" >&2
-					printf '\n%b %s\n\n' "$unicode_yellow_circle" "Examples: alpine:latest, ubuntu:22.04, debian:bullseye" >&2
+					printf '\n%b %s\n' "$unicode_red_circle" "Error: Invalid image format '$OPTARG'. Use format: distro:version or registry/image:tag" >&2
+					printf '\n%b %s\n\n' "$unicode_yellow_circle" "Examples: alpine:latest, ubuntu:22.04, debian:bullseye, ghcr.io/user/image:tag" >&2
 					return 1
 				fi
 				;;
@@ -190,7 +191,7 @@ _dh() {
 				printf '%s\n' "  -p PLATFORM Set docker platform (default: auto-detect)"
 				printf '%s\n' "  -U USER     Specify username in container (default: gh)"
 				printf '%s\n' '  -P PKGS     Specify extra packages to install (e.g. "curl wget nano")'
-				printf '%s\n' "  -i IMAGE    Specify image:version (e.g., alpine:3.18)"
+				printf '%s\n' "  -i IMAGE    Specify image:version (e.g., alpine:3.18, ghcr.io/user/image:tag)"
 				printf '%s\n' "  -v PATH     Create (if needed) and use PATH as volume (absolute, relative, or ~)"
 				printf '%s\n' "  -n          Force create new container (don't reuse existing)"
 				printf '%s\n' "  -r          Auto-remove container on exit (--rm)"
@@ -401,7 +402,8 @@ _dh() {
 	if [[ -z $dir_slug ]]; then
 		dir_slug="workspace"
 	fi
-	local container_name="${image_type}_${dir_slug}"
+	# Use the final image path component so registry images (ghcr.io/user/image) yield a valid container name
+	local container_name="${image_type##*/}_${dir_slug}"
 
 	# If requested, delete existing container and its image before proceeding
 	if [[ $delete_all == true ]]; then

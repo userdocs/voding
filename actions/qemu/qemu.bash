@@ -44,8 +44,10 @@ case "${runner_arch}" in
 		fi
 		;;
 	ARM | ARM64)
-		if [[ ${guess_the_arch} =~ ^(default|aarch64|arm.*)$ ]]; then
+		if [[ ${guess_the_arch} =~ ^((default|aarch64|arm).*)$ ]] \
+			&& ! [[ ${runner_arch} == ARM64 && ${guess_the_arch} == armv7 ]]; then
 			to_gh_env "skip_qemu=true"
+			to_gh_output "skip_qemu=true"
 			log_summary skip_qemu=true
 		fi
 		;;

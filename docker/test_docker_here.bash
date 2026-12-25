@@ -449,7 +449,16 @@ else
 	fail_test "$t" "expected debian:bookworm-slim"
 fi
 
-for bad_img in "fedora:latest" "alpine" "alpine:" "alpine:edge;id" "ubuntu:22.04 --privileged" "debian:-badtag"; do
+t="Registry image (-i ghcr.io/userdocs/musl-cross-make:arm-linux-musleabihf) uses full ref and last path component as name"
+begin_test "$t"
+invoke_cli -q -s -P "curl git bash" -i ghcr.io/userdocs/musl-cross-make:arm-linux-musleabihf
+if [[ $rc -eq 0 ]] && grep -qE -- "--name musl-cross-make_my_project .*ghcr\.io/userdocs/musl-cross-make:arm-linux-musleabihf" "${sb}/docker_calls.log"; then
+	pass_test
+else
+	fail_test "$t" "expected docker run of the registry image named musl-cross-make_my_project, got rc=$rc"
+fi
+
+for bad_img in "fedora:latest" "alpine" "alpine:" "alpine:edge;id" "ubuntu:22.04 --privileged" "debian:-badtag" "ghcr.io//image:tag" "ghcr.io/user/image:tag;id"; do
 	t="Invalid image spec rejected: '${bad_img}'"
 	begin_test "$t"
 	invoke_cli -q -i "$bad_img"
