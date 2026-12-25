@@ -15,7 +15,8 @@ Always identify which sub-project owns a script and check its downstream contrac
   - `actions/qbt_docker/test_action_bash.bash`: Offline black-box and sourced-function unit test suite using mock `docker`/`jq` shims (`unit_qbt_docker`), paired in CI with `.github/workflows/test-qbt-docker-action.yml` live container integration jobs.
   - `actions/qbt_docker/changelog.md`: Sub-project audit and fix changelog for `action.bash`.
 - **`actions/qemu/`** -> downstream `userdocs/actions` (`qemu/action.yml`):
-  - `actions/qemu/qemu.bash`: Scratch/harness script for QEMU host/target architecture matching (`GITHUB_ENV`, `GITHUB_OUTPUT`, `GITHUB_STEP_SUMMARY`). Local output scratch files (`ghenv.txt`, `gheout.txt`, `ghsummary.txt`) are git-ignored.
+  - `actions/qemu/action.bash`: Standalone, sourceable Bash implementation of the QEMU User Static Installer composite action (`#!/bin/bash`), covering host/target architecture skip matching (`GITHUB_OUTPUT`, `GITHUB_STEP_SUMMARY`), `apt-get` installation (`libpipeline1`, `qemu-user-binfmt`, `binfmt-support`), and 32-bit ARM `binfmt_misc` registration (`qemu-arm.conf` -> `/etc/binfmt.d/qemu-arm.conf` + `systemd-binfmt` restart) on `ARM64` hosts for `armel|armhf|armv7`.
+  - `actions/qemu/test_action_bash.bash`: Offline black-box and sourced-function unit test suite using mock `sudo`/`apt-get`/`systemctl` PATH shims and env-overridable `binfmt` paths (`unit_qemu`).
 - **`docker/`** -> standalone interactive container workspace utility:
   - `docker/docker_here.sh`: Interactive Docker container launcher/attacher (`#!/bin/bash`, kept with `.sh` filename for compatibility; formatted with `shfmt` tabs).
   - `docker/test_docker_here.bash`: Offline unit test suite with stateful mock `docker`/`uname`/`id` PATH shims (`unit_docker_here`).
@@ -41,7 +42,7 @@ Repository-specific terms for the routing table in `.agents/rules/model-routing.
 - **High-risk reviews**: downstream contract compatibility with `userdocs/actions`, `userdocs/{musl-cross-make,qbt-musl-cross-make}`, and `userdocs/qbittorrent-nox-static`; any path validation, symlink rejection, file deletion (`rm`), privilege/UID handling, secret redaction, or `eval`/process execution path; and `.github/workflows/` permissions, tokens, or container execution steps.
 - **Gates (`tools/dev/verify.conf.bash`)**:
   - Default gates (`bash tools/dev/verify.bash`): `syntax` (`bash -n`), `shellcheck` (`--severity=warning -e SC2034,SC1091`), and `shfmt` (`-d -bn -ci -sr -i 0` on `*.bash`, `docker/docker_here.sh`, and `musl-cross-make/{patch_verify,simple_source}`).
-  - Optional per-subproject unit gates (run the matching gate whenever editing a sub-project): `unit_qbt_docker`, `unit_docker_here`, `unit_patch_verify`, `unit_simple_source`, `unit_qi`, or `unit` (all 5 offline suites). On non-Linux hosts with Docker, unit gates execute inside a non-root (`1000:1000`) `ubuntu:26.04` container so POSIX symlink (`-L`) and `chmod 000` permission assertions behave identically to Linux CI.
+  - Optional per-subproject unit gates (run the matching gate whenever editing a sub-project): `unit_qbt_docker`, `unit_qemu`, `unit_docker_here`, `unit_patch_verify`, `unit_simple_source`, `unit_qi`, or `unit` (all 6 offline suites). On non-Linux hosts with Docker, unit gates execute inside a non-root (`1000:1000`) `ubuntu:26.04` container so POSIX symlink (`-L`) and `chmod 000` permission assertions behave identically to Linux CI.
   - Optional live/workflow gates: `live_simple_source` (live GNU mirror probing) and `zizmor` (after `.github/workflows/` edits).
 - Plans go in `.agents/plans/`, not `docs/`.
 

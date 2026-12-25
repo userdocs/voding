@@ -7,7 +7,7 @@
 # shellcheck disable=SC2034
 
 gates_default=(syntax shellcheck shfmt)
-gates_optional=(unit unit_qbt_docker unit_docker_here unit_patch_verify unit_simple_source unit_qi live_simple_source zizmor)
+gates_optional=(unit unit_qbt_docker unit_qemu unit_docker_here unit_patch_verify unit_simple_source unit_qi live_simple_source zizmor)
 
 error_pattern='\[FAIL\]|FAIL:|^ERROR|: error|: line [0-9]+: |^[+-]{3} |^In .* line |SC[0-9]+ \((error|warning)\)|(error|warning|help)\['
 summary_pattern='^Tests: [0-9]+, passed: [0-9]+, failed: [0-9]+|Passed:[[:space:]]+[0-9]+'
@@ -69,6 +69,10 @@ gate_unit_qbt_docker() {
 	run_suite actions/qbt_docker/test_action_bash.bash
 }
 
+gate_unit_qemu() {
+	run_suite actions/qemu/test_action_bash.bash
+}
+
 gate_unit_docker_here() {
 	run_suite docker/test_docker_here.bash
 }
@@ -89,6 +93,7 @@ gate_unit() {
 	local rc=0 suite
 	for suite in \
 		actions/qbt_docker/test_action_bash.bash \
+		actions/qemu/test_action_bash.bash \
 		docker/test_docker_here.bash \
 		musl-cross-make/test-suite/run_tests.bash \
 		musl-cross-make/test-suite/test_simple_source.bash \

@@ -2,11 +2,6 @@
 .github/instructions/codacy.instructions.md
 .codacy
 
-# Local action scratch outputs
-actions/qemu/ghenv.txt
-actions/qemu/gheout.txt
-actions/qemu/ghsummary.txt
-
 # Local Claude Code overrides
 .claude/settings.local.json
 
